@@ -9,59 +9,49 @@
 #  [PS]> Out-File $profile ". ~/etc/powershellrc.ps1"
 
 [CmdletBinding()]
-
-
-# I use Chocolatey for package management on Windows. If the
-# script is present, run it.
-$ChocoRC = "${HOME}/etc/chocolateyrc.ps1"
-if (Resolve-Path $ChocoRC -ErrorAction SilentlyContinue) {
-  if ($VerboseWorkstation) { Write-Host "-- Loading chocorc" }
-  . $ChocoRC
-}
+Param()
 
 
 # Locate the "Workstation home"
-if (!$WSHome) {
+if (!$global:WSHome) {
   if ($env:WSHOME -And (Test-Path "$env:WSHOME")) {
-    $WSHome = $env:WSHOME
+    $global:WSHome = $env:WSHOME
   } else {
-    ForEach ($path in "${HOME}","${HOME}/.local","$env:LOCAL_APPDATA") {
-      if ($path) {
-        ForEach ($folder in "Workstation",".Workstation") {
-          $candidate = Join-Path $path $folder
+    ForEach ($local:path in "${HOME}","${HOME}/.local","$env:LOCAL_APPDATA") {
+      if ($local:path) {
+        ForEach ($local:folder in "Workstation",".Workstation") {
+          $local:candidate = Join-Path $path $folder
           if (Test-Path "${candidate}") {
-            $WSHome = $candidate
+            $global:WSHome = $candidate
             break
           }
         }
-        if ($WSHome) { break }
+        if ($global:WSHome) { break }
       }
     }
-    if (!$WSHome) {
+    if (!$global:WSHome) {
       Throw "Could not locate `$WSHome Workstation folder"
     }
   }
 }
-$env:WSHOME = [String]$WSHome
-if ($VerboseWorkstation) { Write-Host "== WSHome: $WSHome" }
+$env:WSHOME = [String]$global:WSHome
+if ($VerboseWorkstation) { Write-Host "== WSHome: $global:WSHome" }
 
 # If the kfsone powershell rc directory is present, invoke the loader.
-$KfsoneRC = "${WSHOME}/etc/Powershell.rc.d/LOADER.ps1"
-if (Resolve-Path $KfsoneRC -ErrorAction SilentlyContinue) {
+$local:KfsoneRC = "${global:WSHome}/etc/Powershell.rc.d/LOADER.ps1"
+if (Resolve-Path $local:KfsoneRC -ErrorAction SilentlyContinue) {
   # Run the scripts
   if ($VerboseWorkstation) { Write-Host "-- Running KfsoneRC" }
-  . $KfsoneRC
+  & $local:KfsoneRC
 
   # Define a function to make it easy to reload the scripts
   Function global:Load-KfsoneScripts { 
-    . $Loader
+    & $Loader
   }
 }
 
-Add-Path -File ~/etc/extra-paths.cfg -ErrorAction SilentlyContinue
-
-$LocalRC = "${HOME}/etc/localpowershellrc.ps1"
-if (Resolve-Path $LocalRC -ErrorAction SilentlyContinue) {
-  . $LocalRC
+$local:LocalRC = "${HOME}/etc/localpowershellrc.ps1"
+if (Resolve-Path $local:LocalRC -ErrorAction SilentlyContinue) {
+  & $local:LocalRC
 }
 

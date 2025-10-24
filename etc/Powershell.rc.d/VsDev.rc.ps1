@@ -23,5 +23,5 @@ function Enable-VsDevShell () {
 }
 
 # Handy alias.
-New-Alias -Name vsdev -Value Enable-VisualStudioEnv
+New-Alias -Force -Name vsdev -Value Enable-VisualStudioEnv
 

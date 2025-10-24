@@ -1,7 +1,7 @@
 # Where my personal projects are kept
 if (-not $env:GITHUB_ROOT) {
-  foreach ($path in "dev","src","source","Source","Projects","Dev","Development") {
-    $github = Join-Path $HOME $path
+  foreach ($local:path in "dev","src","source","Source","Projects","Dev","Development") {
+    $local:github = Join-Path $HOME $path
     if (Test-Path (Join-Path $github "github.com" "kfsone")) {
       $env:GITHUB_ROOT = $github
       break
@@ -15,7 +15,7 @@ if ($env:GITHUB_ROOT) {
   $env:GITHUB_CD = Join-Path (Join-Path $env:GITHUB_ROOT "github.com") "kfsone"
 }
 
-Function ghcd {
+Function global:ghcd {
   Param([string] $Project = $env:GITHUB_CD)
 
   if ($Project -NE $env:GITHUB_ROOT -And $Project -NE $env:GITHUB_CD) {
