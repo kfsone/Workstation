@@ -4,7 +4,7 @@ Adds the 'vsdev' (alias for Enable-VsDevShell) command to your powershell arsena
 #>
 
 
-function Enable-VsDevShell () {
+function global:Enable-VsDevShell () {
   # Locate the visual studio installer's "where" tool for locating vs paths.
   $VsWhere = Join-Path (Join-Path (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio') Installer) vswhere.exe
   if ( ! (Test-Path $VsWhere) ) {
@@ -23,5 +23,5 @@ function Enable-VsDevShell () {
 }
 
 # Handy alias.
-New-Alias -Force -Name vsdev -Value Enable-VisualStudioEnv
+New-Alias -Force -Scope Global -Name vsdev -Value Enable-VsDevShell
 

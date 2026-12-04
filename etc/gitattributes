@@ -1,6 +1,8 @@
 [attr]lintext text eol=lf
 [attr]wintext text eol=crlf
 
+* text=auto eol=lf
+
 *.go   lintext
 *.md   lintext
 *.py   lintext

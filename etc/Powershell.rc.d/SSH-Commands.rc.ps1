@@ -1,6 +1,6 @@
 # SSH Functions
 
-Function New-SSHPSSession {
+Function global:New-SSHPSSession {
   [CmdletBinding()]
   Param(
     [Parameter(HelpMessage='Name of the machine to connect to', Mandatory=$true)]
@@ -24,7 +24,7 @@ Function New-SSHPSSession {
   }
 }
 
-Function Enter-SSHPSSession {
+Function global:Enter-SSHPSSession {
   [CmdletBinding()]
   Param(
     [Parameter(HelpMessage='Name of the machine to connect to', Mandatory=$true)]

@@ -1,29 +1,19 @@
-# kfsone's powershell fragments
+# kfsone's PowerShell fragments
 
 Author: Oliver 'kfsone' Smith <oliver@kfs.org>
 
-Powershell scripts that can be invoked as part of $profile.
+`etc/powershellrc.ps1` runs each `*.rc.ps1` here in name order. Other files are not loaded.
 
-I place them into ~/etc/Powershell.rc.d/ and then do the following in my $profile:
-
-```powershell
-# Implemented as a function so it's easy to reload on changes.
-Function Load-KfsoneScripts ()
-{
-  Param([String]$Loader = "~/etc/Powershell.rc.d/LOADER.ps1")
-  if (Test-Path $Loader) {
-	. $Loader
-  }
-}
-
-Load-KfsoneScripts
-```
-
-Or if you don't care about reloads:
+Fragments run in a child scope. Declare functions and aliases global:
 
 ```powershell
-. ~/etc/Powershell.rc.d/LOADER.ps1
+Function global:Do-Thing { ... }
+Set-Alias -Scope Global thing Do-Thing
 ```
 
-Note: Only scripts suffixed ".rc.ps1" will be loaded.
+Conventions:
 
+- Read settings with `Get-WSSetting Name [Default]`. An unset setting disables the feature without a warning.
+- No disk access or external programs at load time. Functions validate paths when called.
+- `Disabled = @('Name')` in `etc/Workstation.psd1` skips a fragment on one machine.
+- `Load-KfsoneScripts` reloads the fragments. `Test-WSConfig` validates the settings.

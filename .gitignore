@@ -1,3 +1,8 @@
 /Archive
 **/Archive
 chocolateyrc.ps1
+*.swp
+
+# Per-machine config and machine-local additions.
+/etc/Workstation.psd1
+/etc/local.ps1

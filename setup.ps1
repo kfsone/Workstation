@@ -1,14 +1,30 @@
-Function Ensure-Dir {
-	Param([Parameter(Mandatory = $true)][String] $Path)
+# Machine setup for ~/Workstation. Re-runnable.
+[CmdletBinding()]
+Param()
 
-	if (!(Test-Path $Path)) {
-		$dir = mkdir $Path
-	}
+$ErrorActionPreference = 'Stop'
+$WSHome = $PSScriptRoot
+$etc = Join-Path $WSHome etc
+
+$config = Join-Path $etc Workstation.psd1
+if (!(Test-Path $config)) {
+  Copy-Item (Join-Path $etc Workstation.example.psd1) $config
+  Write-Host "Created ${config}; edit it for this machine."
 }
 
-$scriptSrc = "./config/common-setup.scr"
-$scriptPs1 = "./config/common-setup.ps1"
+# $PROFILE hook, with a $HOME-relative path where possible.
+$rc = Join-Path $etc powershellrc.ps1
+if ($rc.StartsWith($HOME)) { $rc = '$HOME' + $rc.Substring($HOME.Length) }
+$hook = "& `"$rc`""
+$profileDir = Split-Path $PROFILE
+if (!(Test-Path $profileDir)) { New-Item -ItemType Directory $profileDir | Out-Null }
+if (!(Test-Path $PROFILE) -or !(Select-String -Quiet -SimpleMatch 'powershellrc.ps1' $PROFILE)) {
+  Add-Content $PROFILE "`n# Workstation profile (~/Workstation)`n$hook"
+  Write-Host "Added Workstation hook to $PROFILE"
+}
 
-mv $scriptSrc $scriptPs1
-& $scriptPs1
-mv $scriptPs1 $scriptSrc
+Copy-Item (Join-Path $WSHome config/home/vimrc) (Join-Path $HOME .vimrc)
+
+git config --global user.email 'oliver@kfs.org'
+git config --global user.name "Oliver 'kfsone' Smith"
+git config --global core.attributesFile (Join-Path $etc gitattributes)
