@@ -31,8 +31,11 @@ Function global:GetGitBranch () {
 }
 
 ###############################################################################
-# Change prompt to be two lines.
+# Change prompt to be two lines, unless an earlier profile already customized it.
+# The stock prompt and this one both read CurrentLocation.
 #
+$local:ExistingPrompt = Get-Command Prompt -CommandType Function -ErrorAction Ignore
+if (!$local:ExistingPrompt -or $local:ExistingPrompt.Definition -match 'CurrentLocation') {
 Function global:Prompt {
   # Status line
   $location = "[$($executionContext.SessionState.Path.CurrentLocation)]"
@@ -54,4 +57,5 @@ Function global:Prompt {
   # See also:
   # .Link# http://go.microsoft.com/fwlink/?LinkID=225750
   # # .ExternalHelp System.Management.Automation.dll-help.xml
+}
 }
