@@ -1,5 +1,5 @@
 # New-Shim and Build-Shim: exe shims in ~/bin, built from src/shim/shim.cs.
-if (!$IsWindows) { return }
+if ($IsWindows) {
 
 # Compiles shim.cs to <ShimDir>/shim.exe with the .NET Framework compiler.
 # @return The shim.exe path.
@@ -8,7 +8,7 @@ Function global:Build-Shim {
 
   $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
   if (!(Test-Path $csc)) { throw "No .NET Framework compiler at $csc" }
-  $source = Join-Path $PSScriptRoot ../../src/shim/shim.cs
+  $source = Join-Path $global:WSHome src/shim/shim.cs
   New-Item -ItemType Directory -Force $ShimDir | Out-Null
   $out = Join-Path $ShimDir shim.exe
   & $csc /nologo /optimize /target:exe "/out:$out" $source
@@ -43,4 +43,6 @@ Function global:New-Shim {
   Copy-Item -Force $template $exe
   [System.IO.File]::WriteAllText($shim, "$Target`n")
   Get-Item $exe
+}
+
 }

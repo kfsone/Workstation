@@ -3,7 +3,8 @@
 Param()
 
 $ErrorActionPreference = 'Stop'
-$WSHome = $PSScriptRoot
+# Global: Shim.rc.ps1's Build-Shim reads $global:WSHome.
+$WSHome = $global:WSHome = $PSScriptRoot
 $etc = Join-Path $WSHome etc
 
 $config = Join-Path $etc Workstation.psd1
@@ -35,6 +36,16 @@ if ($IsWindows) {
   if (!(Test-Path (Join-Path $bin shim.exe))) {
     & (Join-Path $etc Powershell.rc.d/Shim.rc.ps1)
     Write-Host "Built $(Build-Shim -ShimDir $bin)"
+  }
+
+  $vim = Join-Path $env:ProgramFiles vim/vim.exe
+  if (Test-Path $vim) {
+    foreach ($name in 'vim', 'vi') {
+      if (!(Test-Path (Join-Path $bin "$name.exe"))) {
+        & (Join-Path $etc Powershell.rc.d/Shim.rc.ps1)
+        Write-Host "Created $(New-Shim -Name $name -Target $vim -ShimDir $bin)"
+      }
+    }
   }
 }
 

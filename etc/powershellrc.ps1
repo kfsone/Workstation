@@ -59,8 +59,12 @@ Function global:Test-WSConfig {
   }
 }
 
-# Fragments run in a child scope and declare their functions and aliases global:.
+# Fragments are concatenated into one scriptblock; AMSI scans each compiled scriptblock,
+# costing 20-100ms apiece under Malwarebytes. Fragments share one child scope, declare
+# their functions and aliases global:, and avoid top-level return, $PSScriptRoot and
+# scriptblocks (& {}, ForEach-Object, Where-Object).
 $local:Disabled = @(Get-WSSetting Disabled @())
+$local:Fragments = [System.Text.StringBuilder]::new()
 foreach ($local:rc in [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'Powershell.rc.d'), '*.rc.ps1')) {
   $local:name = [System.IO.Path]::GetFileName($local:rc) -replace '\.rc\.ps1$'
   if ($local:Disabled -contains $local:name) {
@@ -68,7 +72,29 @@ foreach ($local:rc in [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot '
     continue
   }
   if ($VerboseWorkstation) { Write-Host "-- + $local:name" }
-  & $local:rc
+  # '#>' closes a stray block comment and is otherwise a line comment.
+  $local:quoted = $local:name -replace "'", "''"
+  $null = $local:Fragments.Append("try {`n").Append([System.IO.File]::ReadAllText($local:rc)).
+    Append("`n#>`n} catch { Write-Warning ('Workstation ${local:quoted}: ' + `$_.Exception.Message) }`n")
+}
+$null = $local:Fragments.Append("`$args[0].Value = `$true`n")
+
+try {
+  $local:Combined = [scriptblock]::Create($local:Fragments.ToString())
+} catch {
+  # Parse error: fall back to per-file loading so the other fragments still load.
+  Write-Warning "Workstation: fragments failed to parse, loading one by one: $($_.Exception.Message)"
+  $local:Combined = $null
+  foreach ($local:rc in [System.IO.Directory]::GetFiles((Join-Path $PSScriptRoot 'Powershell.rc.d'), '*.rc.ps1')) {
+    $local:name = [System.IO.Path]::GetFileName($local:rc) -replace '\.rc\.ps1$'
+    if ($local:Disabled -contains $local:name) { continue }
+    try { & $local:rc } catch { Write-Warning "Workstation ${local:name}: $($_.Exception.Message)" }
+  }
+}
+if ($local:Combined) {
+  $local:FragmentsDone = [ref]$false
+  & $local:Combined $local:FragmentsDone
+  if (!$local:FragmentsDone.Value) { Write-Warning "Workstation: a fragment used top-level return; later fragments were skipped" }
 }
 
 $local:LocalRC = Join-Path $PSScriptRoot 'local.ps1'
