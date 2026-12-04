@@ -23,6 +23,21 @@ if (!(Test-Path $PROFILE) -or !(Select-String -Quiet -SimpleMatch 'powershellrc.
   Write-Host "Added Workstation hook to $PROFILE"
 }
 
+if ($IsWindows) {
+  $bin = Join-Path $HOME bin
+  $userPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+  if (($userPath -split ';') -notcontains $bin) {
+    [Environment]::SetEnvironmentVariable('PATH', (@($bin) + ($userPath -split ';' | Where-Object { $_ })) -join ';', 'User')
+    $env:PATH = "$bin;$env:PATH"
+    Write-Host "Added $bin to the user PATH"
+  }
+
+  if (!(Test-Path (Join-Path $bin shim.exe))) {
+    & (Join-Path $etc Powershell.rc.d/Shim.rc.ps1)
+    Write-Host "Built $(Build-Shim -ShimDir $bin)"
+  }
+}
+
 Copy-Item (Join-Path $WSHome config/home/vimrc) (Join-Path $HOME .vimrc)
 
 git config --global user.email 'oliver@kfs.org'
